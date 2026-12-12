@@ -57,12 +57,18 @@ class CountdownTimer:
         
         return hours, minutes, seconds
     
-    def get_target_datetime(self):
+    def get_start_time(self):
         """Get target datetime object"""
         today = datetime.now().date()
         hours, minutes, seconds = self.parse_time(self.target_time_str)
         target_time = datetime.strptime(f"{hours:02d}:{minutes:02d}:{seconds:02d}", "%H:%M:%S").time()
         target_datetime = datetime.combine(today, target_time)
+
+        return target_datetime
+
+    def get_target_datetime(self):
+        """Get target datetime object"""
+        target_datetime = self.get_start_time()
 
         # Apply offset (convert ms to seconds)
         offset_seconds = self.offset_ms / 1000.0
@@ -213,7 +219,20 @@ class CountdownTimer:
             print(f"{Colors.RED}Error executing command: {e}{Colors.NC}")
             sys.exit(1)
 
-def execute_cliclick(cliclick_path, cliclick_cmd, repeat=1, output=True):
+def get_timestamp_with_offset(start_time):
+    now = datetime.now()
+    ms_before_target_time = (now - start_time).total_seconds() * 1000
+    if ms_before_target_time < 0:
+        return f"{now} [+{ms_before_target_time}ms]"
+    else:
+        return f"{now} [{ms_before_target_time}ms]"
+
+def get_offset_ms(start_time, now):
+    return (now - start_time).total_seconds() * 1000
+
+
+
+def execute_cliclick(start_time, cliclick_path, cliclick_cmd, repeat=1, output=True):
     """Execute cliclick with full path"""
     
     try:
@@ -224,7 +243,9 @@ def execute_cliclick(cliclick_path, cliclick_cmd, repeat=1, output=True):
             # print(f"{Colors.GREEN}⚡  Running: cliclick {' '.join(args)}{Colors.NC}")
             for num in range(1, repeat + 1):
                 if output:
-                    print(f"{Colors.NC} {datetime.now()} | {Colors.GREEN} [{num}] {cliclick_cmd} {Colors.NC}")
+                    now = datetime.now()
+                    print(f"{Colors.NC} {now} | {Colors.GREEN} [{num}] {cliclick_cmd} {Colors.NC} [Offset: {get_offset_ms(start_time, now)}]")
+                    #print(f"{Colors.NC} {get_timestamp_with_offset(start_time)} | {Colors.GREEN} [{num}] {cliclick_cmd} {Colors.NC}")
                 subprocess.run([cliclick_path] + cliclick_cmd.split())
     except Exception as e:
         print(f"Error: {e}")
@@ -339,12 +360,12 @@ def main():
 
     pre_exec_datetime = datetime.now()
     print(f"{Colors.NC} {pre_exec_datetime} | {Colors.GREEN} Execution time reached! {Colors.NC}")
-    execute_cliclick(cliclick_path, cmd, repeat_times)
+    execute_cliclick(timer.get_start_time(), cliclick_path, cmd, repeat_times)
     post_exec_datetime = datetime.now()
     print(f"{Colors.NC} {post_exec_datetime} | {Colors.GREEN} Completed task: cliclick {cmd} {Colors.NC}")
 
     # Return cursor to original position
-    execute_cliclick(cliclick_path, "dc:" + pre_xy, output=False)
+    execute_cliclick(start_time, cliclick_path, "dc:" + pre_xy, output=False)
 
     # Gather data
     bookdt = pre_exec_datetime + timedelta(days=6)

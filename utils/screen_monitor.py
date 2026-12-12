@@ -545,11 +545,8 @@ class ScreenMonitor:
         original_handler = signal.signal(signal.SIGINT, signal_handler)
         
         try:
-            print(f"Screen Monitor started")
-            print(f"Check interval: {self.config.check_interval}s")
-            print(f"Timeout: {actual_timeout if actual_timeout else 'No timeout'}")
-            print("Monitoring for valid queue numbers...")
-            print("Press Ctrl+C to stop monitoring")
+            print(f"Monitoring queue (Interval {self.config.check_interval}s | Timeout: {actual_timeout if actual_timeout else 'No timeout'})")
+            print("Press Ctrl+C to stop")
             print("-" * 50)
             
             found_queue = None
