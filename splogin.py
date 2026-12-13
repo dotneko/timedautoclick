@@ -149,7 +149,7 @@ class CountdownTimer:
                     y = random.randint(int(parts[1]), int(parts[3]))
 
                     #print(f"\n{now} | remaining {remaining_secs}s | keep_alive={keep_alive_secs}s")
-                    execute_cliclick(cliclick_path, f"dc:{x},{y}", output=False)
+                    execute_cliclick(self.get_start_time, cliclick_path, f"dc:{x},{y}", output=False)
 
                 
                 total_seconds = int(diff.total_seconds())
@@ -365,7 +365,7 @@ def main():
     print(f"{Colors.NC} {post_exec_datetime} | {Colors.GREEN} Completed task: cliclick {cmd} {Colors.NC}")
 
     # Return cursor to original position
-    execute_cliclick(start_time, cliclick_path, "dc:" + pre_xy, output=False)
+    execute_cliclick(timer.get_start_time(), cliclick_path, "dc:" + pre_xy, output=False)
 
     # Gather data
     bookdt = pre_exec_datetime + timedelta(days=6)
