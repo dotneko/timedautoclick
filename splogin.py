@@ -400,8 +400,8 @@ def main():
 
     # Check statistics
     stats = monitor.get_stats()
-    print(f"Changes detected: {stats['change_count']}")
-    print(f"Found queues: {stats['found_queue_numbers']}")
+    #print(f"Changes detected: {stats['change_count']}")
+    #print(f"Found queues: {stats['found_queue_numbers']}")
 
     ## ===================================
 
@@ -423,13 +423,13 @@ def main():
             print(f"Error: please enter a valid integer")
 
     
-    # Ask if ph
-    isph_input = input(f" Enter 'y' if {bookdate} is PH:")
-    ph = 1 if (isph_input.lower() == "yes" or isph_input.lower() == "y") else 0
-
     # Ask whether first attempt too early
     early_input = input(" Enter 'y' if too early: ")
     too_early = 1 if (early_input.lower() == "yes" or early_input.lower() == "y") else 0
+    
+    # Ask if ph
+    isph_input = input(f" Enter 'y' if {bookdate} is PH:")
+    ph = 1 if (isph_input.lower() == "yes" or isph_input.lower() == "y") else 0
 
     # Ask if any notes
     note = input(" Enter any notes (enter to skip): ")
